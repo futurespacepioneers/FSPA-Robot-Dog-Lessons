@@ -1,0 +1,31 @@
+{
+  "packId": "fspa-robot-dog",
+  "curriculumVersion": "1.0.0",
+  "minAppVersion": "0.1.0",
+  "maxAppVersion": "0.99.99",
+  "releasedAt": "2026-12-13",
+  "title": "FSPA Robot Dog Robotics \u2014 Quadruped Gait & Barking",
+  "changelog": "Initial Robot Dog lesson pack with 4-leg stand/sit/walk kinematics, 5th jaw servo + piezo bark audio, and live Robot Dog Web Panel.",
+  "license": {
+    "lessons": "CC-BY-NC-SA-4.0",
+    "codeTemplates": "MIT"
+  },
+  "files": [
+    "LICENSE",
+    "README.md",
+    "lessons.json",
+    "paths.json",
+    "paths/robot_dog_python.json",
+    "templates/dog_cpp_step2_sit_stand/dog_cpp_step2_sit_stand.ino",
+    "templates/dog_cpp_step3_walk/dog_cpp_step3_walk.ino",
+    "templates/dog_cpp_step4_bark/dog_cpp_step4_bark.ino",
+    "templates/dog_cpp_step5_api/dog_cpp_step5_api.ino",
+    "templates/dog_py_step2_sit_stand/main.py",
+    "templates/dog_py_step3_walk/main.py",
+    "templates/dog_py_step4_bark/main.py",
+    "templates/dog_py_step5_api/main.py",
+    "templates/web_panel/app.js",
+    "templates/web_panel/index.html",
+    "templates/web_panel/style.css"
+  ]
+}

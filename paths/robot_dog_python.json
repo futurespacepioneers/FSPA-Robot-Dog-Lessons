@@ -1,0 +1,328 @@
+{
+  "title": "FSPA Robot Dog Robotics \u2014 MicroPython",
+  "subtitle": "Write MicroPython PWM Kinematics for Walking & Sitting, Jaw Servo Barking, and Async Web API",
+  "lessons": [
+    {
+      "id": "step1",
+      "number": 1,
+      "title": "Board, CP210x Driver & MicroPython Setup",
+      "duration": "10 min",
+      "summary": "Verify your CP210x USB driver, select your Maker-ESP32 serial port, and review Robot Dog GPIO pins.",
+      "concepts": [
+        "CP210x USB Driver",
+        "MicroPython PWM (50 Hz)",
+        "Serial Port Selection"
+      ],
+      "requiredLibraries": [],
+      "templateFolder": null,
+      "instructions": [
+        "Verify the CP210x USB-to-Serial driver is installed for your computer.",
+        "Connect your Maker-ESP32 flashed with MicroPython and select its port in the top toolbar.",
+        "Confirm external 5V-6V BEC power is wired to servos on GPIOs 26, 33, 25, 32, and jaw servo on GPIO 27."
+      ],
+      "tasks": [
+        {
+          "id": "dogpy_s1_driver",
+          "label": "CP210x USB-to-Serial driver verified",
+          "autoCheck": "driver_ready"
+        },
+        {
+          "id": "dogpy_s1_port",
+          "label": "Maker-ESP32 serial port selected in toolbar",
+          "autoCheck": "port_selected"
+        }
+      ]
+    },
+    {
+      "id": "step2",
+      "number": 2,
+      "title": "4-Leg Servos: Stand & Sit (MicroPython)",
+      "duration": "15 min",
+      "summary": "Drive 50 Hz PWM signals on GPIOs 26, 33, 25, and 32 to alternate between Stand (90\u00b0) and Sit poses.",
+      "concepts": [
+        "machine.PWM duty_ns()",
+        "Angle-to-Nanosecond Mapping",
+        "stand_pose() & sit_pose()"
+      ],
+      "requiredLibraries": [],
+      "templateFolder": "dog_py_step2_sit_stand",
+      "expectedSerialPattern": "Robot Dog Leg Servos Ready!",
+      "instructions": [
+        "Walk through the [STEP 2.x] MicroPython explainer blocks or click 'Load Starter Sketch'.",
+        "Run/Upload to your Maker-ESP32 and watch the Robot Dog stand upright and sit every 2 seconds."
+      ],
+      "tasks": [
+        {
+          "id": "dogpy_s2_compile",
+          "label": "Validate MicroPython Step 2 syntax",
+          "autoCheck": "compiled"
+        },
+        {
+          "id": "dogpy_s2_upload",
+          "label": "Upload main.py to Maker-ESP32",
+          "autoCheck": "uploaded"
+        },
+        {
+          "id": "dogpy_s2_serial",
+          "label": "Observe 'Robot Dog Leg Servos Ready!' in Serial",
+          "autoCheck": "serial_match"
+        }
+      ],
+      "explainer": {
+        "scaffold": "# Robot Dog Lesson 2 (MicroPython): 4-Leg Servos \u2014 Stand & Sit Poses\n# [STEP 2.1] Import Pin/PWM and initialize the 4 leg PWM outputs\n\n# [STEP 2.2] Write set_servo(), set_legs(), stand_pose(), and sit_pose()\n\n# [STEP 2.3] Loop Stand and Sit poses every 2 seconds\n",
+        "sections": [
+          {
+            "id": "2.1",
+            "title": "Create 50 Hz PWM Objects for 4 Legs",
+            "explanation": "Initializes 50 Hz PWM channels on GPIOs 26, 33, 25, and 32.",
+            "marker": "# [STEP 2.1] Import Pin/PWM and initialize the 4 leg PWM outputs",
+            "code": "import time\nfrom machine import Pin, PWM\n\nleg_fl = PWM(Pin(26), freq=50)\nleg_fr = PWM(Pin(33), freq=50)\nleg_bl = PWM(Pin(25), freq=50)\nleg_br = PWM(Pin(32), freq=50)"
+          },
+          {
+            "id": "2.2",
+            "title": "Servo Angle Helper & Stand/Sit Poses",
+            "explanation": "Converts angles clamped to 20\u00b0-160\u00b0 into 500-2400 us pulses and defines stand_pose() and sit_pose().",
+            "marker": "# [STEP 2.2] Write set_servo(), set_legs(), stand_pose(), and sit_pose()",
+            "code": "def set_servo(pwm, angle):\n    angle = max(20, min(160, int(angle)))\n    us = 500 + (angle / 180.0) * 1900\n    pwm.duty_ns(int(us * 1000))\n\ndef set_legs(fl, fr, bl, br):\n    set_servo(leg_fl, fl)\n    set_servo(leg_fr, fr)\n    set_servo(leg_bl, bl)\n    set_servo(leg_br, br)\n\ndef stand_pose():\n    print(\"Pose: STAND\")\n    set_legs(90, 90, 90, 90)\n\ndef sit_pose():\n    print(\"Pose: SIT\")\n    set_legs(65, 115, 145, 35)"
+          },
+          {
+            "id": "2.3",
+            "title": "Run Stand & Sit Loop",
+            "explanation": "Prints the ready message and alternates stand and sit poses.",
+            "marker": "# [STEP 2.3] Loop Stand and Sit poses every 2 seconds",
+            "code": "print(\"Robot Dog Leg Servos Ready!\")\nwhile True:\n    stand_pose()\n    time.sleep(2)\n    sit_pose()\n    time.sleep(2)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "step3",
+      "number": 3,
+      "title": "Walking Gait & Sitting (MicroPython)",
+      "duration": "20 min",
+      "summary": "Implement walk_forward(steps=6) using diagonal leg pairs in MicroPython, then sit down between walks.",
+      "concepts": [
+        "Diagonal Trot Kinematics",
+        "time.sleep_ms() Step Timing",
+        "Walk -> Sit Routine"
+      ],
+      "requiredLibraries": [],
+      "templateFolder": "dog_py_step3_walk",
+      "expectedSerialPattern": "Robot Dog Gait Controller Ready!",
+      "instructions": [
+        "Fill in the [STEP 3.x] sections to build walk_forward().",
+        "Upload main.py and verify your Robot Dog walks 6 steps and sits down."
+      ],
+      "tasks": [
+        {
+          "id": "dogpy_s3_compile",
+          "label": "Validate MicroPython Step 3 syntax",
+          "autoCheck": "compiled"
+        },
+        {
+          "id": "dogpy_s3_upload",
+          "label": "Upload gait main.py to Maker-ESP32",
+          "autoCheck": "uploaded"
+        },
+        {
+          "id": "dogpy_s3_serial",
+          "label": "Observe 'Robot Dog Gait Controller Ready!' in Serial",
+          "autoCheck": "serial_match"
+        }
+      ],
+      "explainer": {
+        "scaffold": "# Robot Dog Lesson 3 (MicroPython): Walking Gait & Sitting\n# [STEP 3.1] Set up 4 leg PWM pins and servo/leg helpers\n\n# [STEP 3.2] Implement walk_forward(steps=6)\n\n# [STEP 3.3] Walk 6 steps and sit down in main loop\n",
+        "sections": [
+          {
+            "id": "3.1",
+            "title": "Leg PWM Setup & Helpers",
+            "explanation": "Creates the 4 leg PWMs plus set_servo() and set_legs().",
+            "marker": "# [STEP 3.1] Set up 4 leg PWM pins and servo/leg helpers",
+            "code": "import time\nfrom machine import Pin, PWM\n\nleg_fl = PWM(Pin(26), freq=50)\nleg_fr = PWM(Pin(33), freq=50)\nleg_bl = PWM(Pin(25), freq=50)\nleg_br = PWM(Pin(32), freq=50)\n\ndef set_servo(pwm, angle):\n    angle = max(20, min(160, int(angle)))\n    pwm.duty_ns(int((500 + (angle / 180.0) * 1900) * 1000))\n\ndef set_legs(fl, fr, bl, br):\n    set_servo(leg_fl, fl); set_servo(leg_fr, fr)\n    set_servo(leg_bl, bl); set_servo(leg_br, br)"
+          },
+          {
+            "id": "3.2",
+            "title": "Diagonal Trot Gait Function",
+            "explanation": "Swings diagonal pairs FL+BR then FR+BL every 240 ms and returns to stand pose.",
+            "marker": "# [STEP 3.2] Implement walk_forward(steps=6)",
+            "code": "def walk_forward(steps=6):\n    print(\"Robot Dog: Walking forward...\")\n    for _ in range(steps):\n        set_legs(115, 70, 70, 115)\n        time.sleep_ms(240)\n        set_legs(70, 115, 115, 70)\n        time.sleep_ms(240)\n    set_legs(90, 90, 90, 90)"
+          },
+          {
+            "id": "3.3",
+            "title": "Run Walk -> Sit Sequence",
+            "explanation": "Walks 6 steps, pauses briefly, tucks into sit pose, and waits 2.5 seconds.",
+            "marker": "# [STEP 3.3] Walk 6 steps and sit down in main loop",
+            "code": "print(\"Robot Dog Gait Controller Ready!\")\nwhile True:\n    walk_forward(6)\n    time.sleep(0.8)\n    print(\"Robot Dog: Sitting down\")\n    set_legs(65, 115, 145, 35)\n    time.sleep(2.5)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "step4",
+      "number": 4,
+      "title": "Mouth Servo & Bark Audio (MicroPython)",
+      "duration": "20 min",
+      "summary": "Add the 5th jaw servo (GPIO 27) and PWM piezo buzzer (GPIO 13) to open the mouth and bark while sitting.",
+      "concepts": [
+        "5th Jaw Servo on GPIO 27",
+        "PWM Frequency Sweep for Barking",
+        "Sit + Bark Choreography"
+      ],
+      "requiredLibraries": [],
+      "templateFolder": "dog_py_step4_bark",
+      "expectedSerialPattern": "Robot Dog Mouth & Bark System Ready!",
+      "instructions": [
+        "Wire the jaw servo to GPIO 27 and piezo speaker to GPIO 13 + GND.",
+        "Step through [STEP 4.x] and run main.py to test jaw open/close and double-bark tones."
+      ],
+      "tasks": [
+        {
+          "id": "dogpy_s4_compile",
+          "label": "Validate MicroPython Step 4 syntax",
+          "autoCheck": "compiled"
+        },
+        {
+          "id": "dogpy_s4_upload",
+          "label": "Upload bark main.py to Maker-ESP32",
+          "autoCheck": "uploaded"
+        },
+        {
+          "id": "dogpy_s4_serial",
+          "label": "Observe 'Robot Dog Mouth & Bark System Ready!' in Serial",
+          "autoCheck": "serial_match"
+        }
+      ],
+      "explainer": {
+        "scaffold": "# Robot Dog Lesson 4 (MicroPython): Mouth Servo & Barking Sounds\n# [STEP 4.1] Initialize 4 legs, jaw servo (Pin 27) & buzzer PWM (Pin 13)\n\n# [STEP 4.2] Write set_servo() and bark() audio/jaw sweep\n\n# [STEP 4.3] Sit down and trigger bark() every 3 seconds\n",
+        "sections": [
+          {
+            "id": "4.1",
+            "title": "Add Jaw Servo & Piezo Buzzer PWMs",
+            "explanation": "Adds jaw on GPIO 27 (50 Hz) and passive buzzer on GPIO 13 (silent duty_u16=0).",
+            "marker": "# [STEP 4.1] Initialize 4 legs, jaw servo (Pin 27) & buzzer PWM (Pin 13)",
+            "code": "import time\nfrom machine import Pin, PWM\n\nleg_fl = PWM(Pin(26), freq=50)\nleg_fr = PWM(Pin(33), freq=50)\nleg_bl = PWM(Pin(25), freq=50)\nleg_br = PWM(Pin(32), freq=50)\njaw = PWM(Pin(27), freq=50)\nbuzzer = PWM(Pin(13), freq=440, duty_u16=0)"
+          },
+          {
+            "id": "4.2",
+            "title": "Implement Bark Function",
+            "explanation": "Opens the mouth to 130\u00b0 while sweeping the buzzer down from 580 Hz to 260 Hz twice.",
+            "marker": "# [STEP 4.2] Write set_servo() and bark() audio/jaw sweep",
+            "code": "def set_servo(pwm, angle):\n    pwm.duty_ns(int((500 + (max(0, min(180, angle)) / 180.0) * 1900) * 1000))\n\ndef bark():\n    print(\"WOOF! WOOF!\")\n    for _ in range(2):\n        set_servo(jaw, 130)\n        for freq in range(580, 240, -40):\n            buzzer.freq(freq)\n            buzzer.duty_u16(24000)\n            time.sleep_ms(20)\n        buzzer.duty_u16(0)\n        set_servo(jaw, 25)\n        time.sleep_ms(140)"
+          },
+          {
+            "id": "4.3",
+            "title": "Sit & Bark Loop",
+            "explanation": "Moves legs to sit pose before calling bark().",
+            "marker": "# [STEP 4.3] Sit down and trigger bark() every 3 seconds",
+            "code": "print(\"Robot Dog Mouth & Bark System Ready!\")\nwhile True:\n    set_servo(leg_fl, 65); set_servo(leg_fr, 115)\n    set_servo(leg_bl, 145); set_servo(leg_br, 35)\n    time.sleep(0.4)\n    bark()\n    time.sleep(3)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "step5",
+      "number": 5,
+      "title": "Wireless Robot Dog API (MicroPython)",
+      "duration": "25 min",
+      "summary": "Build an asynchronous uasyncio HTTP server exposing POST /api/dog/action for Stand, Sit, Walk, Bark, and E-Stop.",
+      "concepts": [
+        "uasyncio Concurrent Tasks",
+        "POST /api/dog/action HTTP Server",
+        "Non-blocking Walk Coroutine"
+      ],
+      "requiredLibraries": [],
+      "templateFolder": "dog_py_step5_api",
+      "expectedSerialPattern": "Robot Dog API & WebSocket server online!",
+      "instructions": [
+        "Set your WIFI_SSID and WIFI_PASSWORD constants in main.py.",
+        "Walk through [STEP 5.x], upload to Maker-ESP32, and note the IP address printed in Serial Monitor."
+      ],
+      "tasks": [
+        {
+          "id": "dogpy_s5_compile",
+          "label": "Validate MicroPython Step 5 syntax",
+          "autoCheck": "compiled"
+        },
+        {
+          "id": "dogpy_s5_upload",
+          "label": "Upload API main.py to Maker-ESP32",
+          "autoCheck": "uploaded"
+        },
+        {
+          "id": "dogpy_s5_serial",
+          "label": "Observe 'Robot Dog API & WebSocket server online!' in Serial",
+          "autoCheck": "serial_match"
+        }
+      ],
+      "explainer": {
+        "scaffold": "# Robot Dog Lesson 5 (MicroPython): Wireless Robot Dog API (Stand, Sit, Walk, Bark)\n# [STEP 5.1] Import uasyncio/network, set Wi-Fi credentials & configure 5 servos + buzzer\n\n# [STEP 5.2] Define servo helpers and async bark() coroutine\n\n# [STEP 5.3] Handle HTTP /api/dog/action requests with CORS headers\n\n# [STEP 5.4] Run concurrent walk_loop(), Wi-Fi connect & TCP server\n",
+        "sections": [
+          {
+            "id": "5.1",
+            "title": "Async Networking & Hardware Setup",
+            "explanation": "Configures Wi-Fi credentials, all 4 leg PWMs, jaw servo, buzzer, and shared state dictionary.",
+            "marker": "# [STEP 5.1] Import uasyncio/network, set Wi-Fi credentials & configure 5 servos + buzzer",
+            "code": "import uasyncio as asyncio\nimport ujson\nimport network\nfrom machine import Pin, PWM\n\nWIFI_SSID = \"YOUR_WIFI_SSID\"\nWIFI_PASSWORD = \"YOUR_WIFI_PASSWORD\"\n\nleg_fl = PWM(Pin(26), freq=50)\nleg_fr = PWM(Pin(33), freq=50)\nleg_bl = PWM(Pin(25), freq=50)\nleg_br = PWM(Pin(32), freq=50)\njaw = PWM(Pin(27), freq=50)\nbuzzer = PWM(Pin(13), freq=440, duty_u16=0)\n\nstate = {\"action\": \"stand\", \"walking\": False}"
+          },
+          {
+            "id": "5.2",
+            "title": "Servo Helpers & Async Bark",
+            "explanation": "Uses asyncio.sleep_ms so barking yields cleanly to the event loop.",
+            "marker": "# [STEP 5.2] Define servo helpers and async bark() coroutine",
+            "code": "def set_servo(pwm, angle):\n    pwm.duty_ns(int((500 + (max(0, min(180, angle)) / 180.0) * 1900) * 1000))\n\ndef set_legs(fl, fr, bl, br):\n    set_servo(leg_fl, fl); set_servo(leg_fr, fr)\n    set_servo(leg_bl, bl); set_servo(leg_br, br)\n\nasync def bark():\n    for _ in range(2):\n        set_servo(jaw, 130)\n        for freq in range(580, 240, -40):\n            buzzer.freq(freq); buzzer.duty_u16(24000)\n            await asyncio.sleep_ms(20)\n        buzzer.duty_u16(0)\n        set_servo(jaw, 25)\n        await asyncio.sleep_ms(120)"
+          },
+          {
+            "id": "5.3",
+            "title": "HTTP /api/dog/action Handler",
+            "explanation": "Parses JSON {'action': ...} for stand, sit, walk, bark, and estop and returns CORS headers.",
+            "marker": "# [STEP 5.3] Handle HTTP /api/dog/action requests with CORS headers",
+            "code": "async def handle_client(reader, writer):\n    try:\n        req = await reader.read(2048)\n        head, _, body = req.partition(b\"\\r\\n\\r\\n\")\n        method, path, _ = head.decode().split(\"\\r\\n\")[0].split(\" \", 2)\n        if method == \"OPTIONS\":\n            resp, code = \"\", \"204 No Content\"\n        elif path == \"/api/dog/action\" and method == \"POST\":\n            act = ujson.loads(body.decode()).get(\"action\", \"stand\")\n            if act == \"stand\": state[\"walking\"] = False; state[\"action\"] = \"stand\"; set_legs(90, 90, 90, 90)\n            elif act == \"sit\": state[\"walking\"] = False; state[\"action\"] = \"sit\"; set_legs(65, 115, 145, 35)\n            elif act == \"walk\": state[\"walking\"] = True; state[\"action\"] = \"walk\"\n            elif act == \"bark\": await bark()\n            elif act == \"estop\": state[\"walking\"] = False; state[\"action\"] = \"stand\"; set_legs(90, 90, 90, 90); buzzer.duty_u16(0)\n            resp, code = ujson.dumps(state), \"200 OK\"\n        else:\n            resp, code = ujson.dumps({\"device\": \"ESP32 Robot Dog (MicroPython)\", **state}), \"200 OK\"\n        cors = \"Access-Control-Allow-Origin: *\\r\\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\\r\\nAccess-Control-Allow-Headers: Content-Type\\r\\n\"\n        writer.write(f\"HTTP/1.1 {code}\\r\\nContent-Type: application/json\\r\\n{cors}Content-Length: {len(resp)}\\r\\n\\r\\n{resp}\".encode())\n        await writer.drain()\n    finally:\n        writer.close()"
+          },
+          {
+            "id": "5.4",
+            "title": "Walk Loop & Async Server Entrypoint",
+            "explanation": "Connects Wi-Fi, prints IP address, starts the HTTP server on port 80, and runs walk_loop().",
+            "marker": "# [STEP 5.4] Run concurrent walk_loop(), Wi-Fi connect & TCP server",
+            "code": "async def walk_loop():\n    phase = False\n    while True:\n        if state[\"walking\"]:\n            phase = not phase\n            set_legs(115, 70, 70, 115) if phase else set_legs(70, 115, 115, 70)\n        await asyncio.sleep_ms(240)\n\nasync def main():\n    wlan = network.WLAN(network.STA_IF); wlan.active(True)\n    wlan.connect(WIFI_SSID, WIFI_PASSWORD)\n    while not wlan.isconnected(): await asyncio.sleep(0.5)\n    print(\"IP Address:\", wlan.ifconfig()[0])\n    print(\"Robot Dog API & WebSocket server online!\")\n    await asyncio.start_server(handle_client, \"0.0.0.0\", 80)\n    await walk_loop()\n\nasyncio.run(main())"
+          }
+        ]
+      }
+    },
+    {
+      "id": "step6",
+      "number": 6,
+      "title": "Robot Dog Web Control Panel",
+      "duration": "15 min",
+      "summary": "Connect the live FSPA Web Control Panel to your MicroPython Robot Dog IP and command Stand, Sit, Walk, Bark, and E-Stop!",
+      "concepts": [
+        "Hardware-Agnostic Robot Dog API",
+        "POST /api/dog/action",
+        "Live Testing in IDE"
+      ],
+      "requiredLibraries": [],
+      "templateFolder": "web_panel",
+      "instructions": [
+        "Open the Web Control Panel pane on the right.",
+        "Enter your Robot Dog's MicroPython IP address from the Serial Monitor.",
+        "Click Stand, Sit, Walk, Bark, and Emergency Stop to verify!"
+      ],
+      "tasks": [
+        {
+          "id": "dogpy_s6_connect",
+          "label": "Connect Web Control Panel to Robot Dog IP",
+          "autoCheck": "panel_connected"
+        },
+        {
+          "id": "dogpy_s6_walk_sit",
+          "label": "Test Walk Forward & Sit Down controls",
+          "autoCheck": "manual"
+        },
+        {
+          "id": "dogpy_s6_bark",
+          "label": "Trigger Mouth Open + Bark! from the Web Panel",
+          "autoCheck": "manual"
+        }
+      ]
+    }
+  ]
+}

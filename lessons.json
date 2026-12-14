@@ -1,0 +1,409 @@
+{
+  "title": "FSPA Robot Dog Robotics \u2014 C++ (Arduino)",
+  "subtitle": "Program 4-Leg Walking & Sitting Kinematics, Mouth Servo + Barking Audio, and Wireless Control",
+  "lessons": [
+    {
+      "id": "step1",
+      "number": 1,
+      "title": "Board, Driver & Servo Safety Setup",
+      "duration": "10 min",
+      "summary": "Prepare your Maker-ESP32, CP210x USB driver, and external 5V-6V BEC power rail for your quadruped Robot Dog.",
+      "concepts": [
+        "CP210x USB-to-UART Driver",
+        "ESP32 Board Core",
+        "External 5V Servo Power Safety",
+        "Serial Port Selection"
+      ],
+      "requiredLibraries": [],
+      "templateFolder": null,
+      "instructions": [
+        "Install the ESP32 board core (esp32:esp32) and verify the Silicon Labs CP210x USB driver.",
+        "Plug in your Maker-ESP32 over USB and select its serial port in the top toolbar.",
+        "Wiring Check: Connect Leg Servos to GPIOs FL=26, FR=33, BL=25, BR=32 and power servo V+ from your battery BEC (sharing GND with ESP32)."
+      ],
+      "tasks": [
+        {
+          "id": "dog_s1_core",
+          "label": "ESP32 Board Core (esp32:esp32) installed",
+          "autoCheck": "core_installed"
+        },
+        {
+          "id": "dog_s1_driver",
+          "label": "CP210x USB-to-Serial driver verified",
+          "autoCheck": "driver_ready"
+        },
+        {
+          "id": "dog_s1_port",
+          "label": "Maker-ESP32 serial port selected in toolbar",
+          "autoCheck": "port_selected"
+        }
+      ]
+    },
+    {
+      "id": "step2",
+      "number": 2,
+      "title": "4-Leg Servos: Stand & Sit Poses",
+      "duration": "15 min",
+      "summary": "Center all four leg servos to 90\u00b0 to stand upright, then smoothly tuck the back legs to make your Robot Dog sit.",
+      "concepts": [
+        "ESP32Servo 50 Hz PWM",
+        "4-Leg Pin Mapping (26, 33, 25, 32)",
+        "Servo Angle Safety Limits (20\u00b0-160\u00b0)",
+        "standPose() & sitPose()"
+      ],
+      "requiredLibraries": [
+        "esp32servo"
+      ],
+      "templateFolder": "dog_cpp_step2_sit_stand",
+      "expectedSerialPattern": "Robot Dog Leg Servos Ready!",
+      "instructions": [
+        "Install the pre-vetted ESP32Servo library from the Required Libraries check.",
+        "Click 'Load Starter Sketch' (or walk through each [STEP 2.x] explainer block below).",
+        "Compile and Upload to watch your Robot Dog alternate between Standing (90\u00b0) and Sitting!"
+      ],
+      "tasks": [
+        {
+          "id": "dog_s2_lib",
+          "label": "Install ESP32Servo library",
+          "autoCheck": "libs_installed"
+        },
+        {
+          "id": "dog_s2_compile",
+          "label": "Compile Step 2 Sit/Stand sketch",
+          "autoCheck": "compiled"
+        },
+        {
+          "id": "dog_s2_upload",
+          "label": "Upload firmware to Maker-ESP32",
+          "autoCheck": "uploaded"
+        },
+        {
+          "id": "dog_s2_serial",
+          "label": "See 'Robot Dog Leg Servos Ready!' in Serial Monitor",
+          "autoCheck": "serial_match"
+        }
+      ],
+      "explainer": {
+        "scaffold": "// Robot Dog Lesson 2: 4-Leg Servo Centering, Stand & Sit Poses\n// [STEP 2.1] Include ESP32Servo, define the 4 leg GPIO pins, and create Servo objects\n\n// [STEP 2.2] Write setLegs(), standPose(), and sitPose() helper functions\n\nvoid setup() {\n  // [STEP 2.3] Start Serial (115200), allocate 4 PWM timers, and attach all 4 leg servos\n}\n\nvoid loop() {\n  // [STEP 2.4] Alternate between Stand and Sit poses every 2 seconds\n}\n",
+        "sections": [
+          {
+            "id": "2.1",
+            "title": "Define 4 Leg Servo Pins & Objects",
+            "explanation": "Maps Front-Left (26), Front-Right (33), Back-Left (25), and Back-Right (32) to Servo objects.",
+            "marker": "// [STEP 2.1] Include ESP32Servo, define the 4 leg GPIO pins, and create Servo objects",
+            "code": "#include <ESP32Servo.h>\n\nconst int LEG_FL_PIN = 26; // Front-Left leg servo\nconst int LEG_FR_PIN = 33; // Front-Right leg servo\nconst int LEG_BL_PIN = 25; // Back-Left leg servo\nconst int LEG_BR_PIN = 32; // Back-Right leg servo\n\nServo legFL, legFR, legBL, legBR;"
+          },
+          {
+            "id": "2.2",
+            "title": "Build Stand & Sit Pose Helpers",
+            "explanation": "Clamps angles safely between 20\u00b0 and 160\u00b0 so servos never bind against chassis stops, then defines standPose() and sitPose().",
+            "marker": "// [STEP 2.2] Write setLegs(), standPose(), and sitPose() helper functions",
+            "code": "void setLegs(int fl, int fr, int bl, int br) {\n  legFL.write(constrain(fl, 20, 160));\n  legFR.write(constrain(fr, 20, 160));\n  legBL.write(constrain(bl, 20, 160));\n  legBR.write(constrain(br, 20, 160));\n}\n\nvoid standPose() {\n  Serial.println(\"Pose: STAND\");\n  setLegs(90, 90, 90, 90);\n}\n\nvoid sitPose() {\n  Serial.println(\"Pose: SIT\");\n  // Front legs stay upright, back legs tuck down to sit\n  setLegs(65, 115, 145, 35);\n}"
+          },
+          {
+            "id": "2.3",
+            "title": "Allocate PWM Timers & Attach Leg Servos",
+            "explanation": "ESP32 needs hardware timers allocated before attaching 50 Hz servos on GPIOs 26, 33, 25, and 32.",
+            "marker": "  // [STEP 2.3] Start Serial (115200), allocate 4 PWM timers, and attach all 4 leg servos",
+            "code": "  Serial.begin(115200);\n  ESP32PWM::allocateTimer(0);\n  ESP32PWM::allocateTimer(1);\n  ESP32PWM::allocateTimer(2);\n  ESP32PWM::allocateTimer(3);\n\n  legFL.setPeriodHertz(50); legFR.setPeriodHertz(50);\n  legBL.setPeriodHertz(50); legBR.setPeriodHertz(50);\n\n  legFL.attach(LEG_FL_PIN, 500, 2400);\n  legFR.attach(LEG_FR_PIN, 500, 2400);\n  legBL.attach(LEG_BL_PIN, 500, 2400);\n  legBR.attach(LEG_BR_PIN, 500, 2400);\n\n  Serial.println(\"Robot Dog Leg Servos Ready!\");\n  standPose();"
+          },
+          {
+            "id": "2.4",
+            "title": "Loop Stand and Sit Choreography",
+            "explanation": "Alternates between standing tall and sitting down every 2 seconds to verify left/right leg directions.",
+            "marker": "  // [STEP 2.4] Alternate between Stand and Sit poses every 2 seconds",
+            "code": "  standPose();\n  delay(2000);\n  sitPose();\n  delay(2000);"
+          }
+        ]
+      }
+    },
+    {
+      "id": "step3",
+      "number": 3,
+      "title": "Walking Gait (Diagonal Trot) & Sitting",
+      "duration": "20 min",
+      "summary": "Program a stable two-phase diagonal trot gait so all 4 leg servos walk the Robot Dog forward and then rest in a sit.",
+      "concepts": [
+        "Quadruped Diagonal Trot Gait",
+        "Phase A (FL+BR) vs Phase B (FR+BL)",
+        "Parameterized walkForward(int steps)"
+      ],
+      "requiredLibraries": [
+        "esp32servo"
+      ],
+      "templateFolder": "dog_cpp_step3_walk",
+      "expectedSerialPattern": "Robot Dog Gait Controller Ready!",
+      "instructions": [
+        "Complete the [STEP 3.x] explainer blocks to add walkForward(int steps) alongside sitPose().",
+        "Compile and upload with your Robot Dog resting on a test stand first, then test on the floor.",
+        "Observe 'Robot Dog Gait Controller Ready!' and 'Robot Dog: Walking forward...' in Serial Monitor."
+      ],
+      "tasks": [
+        {
+          "id": "dog_s3_lib",
+          "label": "ESP32Servo library ready",
+          "autoCheck": "libs_installed"
+        },
+        {
+          "id": "dog_s3_compile",
+          "label": "Compile Step 3 Walking Gait sketch",
+          "autoCheck": "compiled"
+        },
+        {
+          "id": "dog_s3_upload",
+          "label": "Upload gait firmware to Maker-ESP32",
+          "autoCheck": "uploaded"
+        },
+        {
+          "id": "dog_s3_serial",
+          "label": "See 'Robot Dog Gait Controller Ready!' in Serial Monitor",
+          "autoCheck": "serial_match"
+        }
+      ],
+      "explainer": {
+        "scaffold": "// Robot Dog Lesson 3: Walking Gait (Diagonal Trot) & Sitting\n// [STEP 3.1] Include ESP32Servo and declare leg pins & Servo objects\n\n// [STEP 3.2] Define setLegs(), standPose(), and sitPose()\n\n// [STEP 3.3] Add walkForward(int steps) diagonal trot gait\n\nvoid setup() {\n  // [STEP 3.4] Attach all 4 leg servos and announce readiness\n}\n\nvoid loop() {\n  // [STEP 3.5] Walk 6 steps forward, pause, then sit down\n}\n",
+        "sections": [
+          {
+            "id": "3.1",
+            "title": "Leg Servo Pins & Declarations",
+            "explanation": "Reuses our calibrated 4-leg pin layout on GPIOs 26, 33, 25, and 32.",
+            "marker": "// [STEP 3.1] Include ESP32Servo and declare leg pins & Servo objects",
+            "code": "#include <ESP32Servo.h>\n\nconst int LEG_FL_PIN = 26;\nconst int LEG_FR_PIN = 33;\nconst int LEG_BL_PIN = 25;\nconst int LEG_BR_PIN = 32;\n\nServo legFL, legFR, legBL, legBR;"
+          },
+          {
+            "id": "3.2",
+            "title": "Pose Primitives (Stand & Sit)",
+            "explanation": "Provides safe clamped leg positioning plus standPose() and sitPose().",
+            "marker": "// [STEP 3.2] Define setLegs(), standPose(), and sitPose()",
+            "code": "void setLegs(int fl, int fr, int bl, int br) {\n  legFL.write(constrain(fl, 20, 160));\n  legFR.write(constrain(fr, 20, 160));\n  legBL.write(constrain(bl, 20, 160));\n  legBR.write(constrain(br, 20, 160));\n}\n\nvoid standPose() {\n  setLegs(90, 90, 90, 90);\n}\n\nvoid sitPose() {\n  Serial.println(\"Robot Dog: Sitting down\");\n  setLegs(65, 115, 145, 35);\n}"
+          },
+          {
+            "id": "3.3",
+            "title": "Diagonal Trot Walking Function",
+            "explanation": "Alternates swinging Front-Left + Back-Right with Front-Right + Back-Left every 240 ms to keep the center of mass balanced while walking forward.",
+            "marker": "// [STEP 3.3] Add walkForward(int steps) diagonal trot gait",
+            "code": "void walkForward(int steps) {\n  Serial.println(\"Robot Dog: Walking forward...\");\n  for (int s = 0; s < steps; s++) {\n    // Phase A: Swing Front-Left + Back-Right forward\n    setLegs(115, 70, 70, 115);\n    delay(240);\n    // Phase B: Swing Front-Right + Back-Left forward\n    setLegs(70, 115, 115, 70);\n    delay(240);\n  }\n  standPose();\n}"
+          },
+          {
+            "id": "3.4",
+            "title": "Initialize Hardware & Stand Upright",
+            "explanation": "Allocates timers, configures 50 Hz servo periods, attaches the 4 leg servos, and stands up.",
+            "marker": "  // [STEP 3.4] Attach all 4 leg servos and announce readiness",
+            "code": "  Serial.begin(115200);\n  ESP32PWM::allocateTimer(0);\n  ESP32PWM::allocateTimer(1);\n  ESP32PWM::allocateTimer(2);\n  ESP32PWM::allocateTimer(3);\n\n  legFL.setPeriodHertz(50); legFR.setPeriodHertz(50);\n  legBL.setPeriodHertz(50); legBR.setPeriodHertz(50);\n\n  legFL.attach(LEG_FL_PIN, 500, 2400);\n  legFR.attach(LEG_FR_PIN, 500, 2400);\n  legBL.attach(LEG_BL_PIN, 500, 2400);\n  legBR.attach(LEG_BR_PIN, 500, 2400);\n\n  Serial.println(\"Robot Dog Gait Controller Ready!\");\n  standPose();"
+          },
+          {
+            "id": "3.5",
+            "title": "Walk 6 Steps & Rest in Sit",
+            "explanation": "Runs a 6-step walk cycle, pauses briefly, then sits down cleanly.",
+            "marker": "  // [STEP 3.5] Walk 6 steps forward, pause, then sit down",
+            "code": "  walkForward(6);\n  delay(800);\n  sitPose();\n  delay(2500);"
+          }
+        ]
+      }
+    },
+    {
+      "id": "step4",
+      "number": 4,
+      "title": "Mouth Jaw Servo & Barking Sounds",
+      "duration": "20 min",
+      "summary": "Add a 5th servo (GPIO 27) to open the Robot Dog's mouth synchronized with descending piezo buzzer bark sweeps (GPIO 13) and flashing NeoPixel eyes.",
+      "concepts": [
+        "5th Servo on GPIO 27 (Jaw/Mouth)",
+        "Piezo Bark Audio Synthesis (tone())",
+        "Synced Jaw + Eye Animation"
+      ],
+      "requiredLibraries": [
+        "esp32servo",
+        "adafruit_neopixel"
+      ],
+      "templateFolder": "dog_cpp_step4_bark",
+      "expectedSerialPattern": "Robot Dog Mouth & Bark System Ready!",
+      "instructions": [
+        "Plug the mouth/jaw servo into GPIO 27 and piezo speaker/buzzer into GPIO 13 + GND.",
+        "Verify Adafruit NeoPixel and ESP32Servo are installed.",
+        "Complete the [STEP 4.x] explainer sections, upload, and watch your Robot Dog sit, light up its cyan eyes, open its mouth, and bark!"
+      ],
+      "tasks": [
+        {
+          "id": "dog_s4_libs",
+          "label": "Install ESP32Servo & Adafruit NeoPixel",
+          "autoCheck": "libs_installed"
+        },
+        {
+          "id": "dog_s4_compile",
+          "label": "Compile Step 4 Mouth & Bark sketch",
+          "autoCheck": "compiled"
+        },
+        {
+          "id": "dog_s4_upload",
+          "label": "Upload bark firmware to Maker-ESP32",
+          "autoCheck": "uploaded"
+        },
+        {
+          "id": "dog_s4_serial",
+          "label": "Observe 'Robot Dog Mouth & Bark System Ready!' in Serial",
+          "autoCheck": "serial_match"
+        }
+      ],
+      "explainer": {
+        "scaffold": "// Robot Dog Lesson 4: Mouth Jaw Servo & Barking Sounds\n// [STEP 4.1] Include Servo + NeoPixel libraries and define Jaw & Buzzer pins\n\n// [STEP 4.2] Add openMouth(), closeMouth(), and bark() synchronized audio/jaw helpers\n\nvoid setup() {\n  // [STEP 4.3] Initialize NeoPixel eyes and attach all 4 leg servos plus jawServo\n}\n\nvoid loop() {\n  // [STEP 4.4] Sit down and bark every 3 seconds\n}\n",
+        "sections": [
+          {
+            "id": "4.1",
+            "title": "Add 5th Jaw Servo, Buzzer & NeoPixel Eyes",
+            "explanation": "Adds JAW_PIN (GPIO 27) for the mouth servo, BUZZER_PIN (GPIO 13) for sound, and LED_PIN (GPIO 16) for eyes.",
+            "marker": "// [STEP 4.1] Include Servo + NeoPixel libraries and define Jaw & Buzzer pins",
+            "code": "#include <ESP32Servo.h>\n#include <Adafruit_NeoPixel.h>\n\nconst int LEG_FL_PIN = 26, LEG_FR_PIN = 33, LEG_BL_PIN = 25, LEG_BR_PIN = 32;\nconst int JAW_PIN = 27;    // Additional servo for opening/closing mouth\nconst int BUZZER_PIN = 13; // Piezo speaker / passive buzzer for barking\nconst int LED_PIN = 16;\n\nServo legFL, legFR, legBL, legBR, jawServo;\nAdafruit_NeoPixel eyes(4, LED_PIN, NEO_GRB + NEO_KHZ800);"
+          },
+          {
+            "id": "4.2",
+            "title": "Write Mouth Open/Close & Bark Synthesis",
+            "explanation": "Sweeps frequency downward (580 Hz to 260 Hz) twice while snapping the mouth open to 130\u00b0 and shut to 25\u00b0, then turns eyes cyan during each bark.",
+            "marker": "// [STEP 4.2] Add openMouth(), closeMouth(), and bark() synchronized audio/jaw helpers",
+            "code": "void setEyeColor(uint8_t r, uint8_t g, uint8_t b) {\n  for (int i = 0; i < 4; i++) eyes.setPixelColor(i, eyes.Color(r, g, b));\n  eyes.show();\n}\n\nvoid openMouth()  { jawServo.write(130); }\nvoid closeMouth() { jawServo.write(25);  }\n\nvoid bark() {\n  Serial.println(\"WOOF! WOOF!\");\n  setEyeColor(0, 200, 255);\n  for (int i = 0; i < 2; i++) {\n    openMouth();\n    for (int freq = 580; freq >= 260; freq -= 40) {\n      tone(BUZZER_PIN, freq, 22);\n      delay(20);\n    }\n    noTone(BUZZER_PIN);\n    closeMouth();\n    delay(140);\n  }\n  setEyeColor(0, 120, 60);\n}\n\nvoid sitAndBark() {\n  legFL.write(65); legFR.write(115);\n  legBL.write(145); legBR.write(35);\n  delay(400);\n  bark();\n}"
+          },
+          {
+            "id": "4.3",
+            "title": "Attach All 5 Servos & Close Mouth",
+            "explanation": "Starts eyes, configures PWM for the 4 leg servos plus jawServo on GPIO 27, and closes the mouth initially.",
+            "marker": "  // [STEP 4.3] Initialize NeoPixel eyes and attach all 4 leg servos plus jawServo",
+            "code": "  Serial.begin(115200);\n  eyes.begin();\n  setEyeColor(0, 120, 60);\n\n  ESP32PWM::allocateTimer(0);\n  ESP32PWM::allocateTimer(1);\n  ESP32PWM::allocateTimer(2);\n  ESP32PWM::allocateTimer(3);\n\n  legFL.setPeriodHertz(50); legFR.setPeriodHertz(50);\n  legBL.setPeriodHertz(50); legBR.setPeriodHertz(50);\n  jawServo.setPeriodHertz(50);\n\n  legFL.attach(LEG_FL_PIN, 500, 2400);\n  legFR.attach(LEG_FR_PIN, 500, 2400);\n  legBL.attach(LEG_BL_PIN, 500, 2400);\n  legBR.attach(LEG_BR_PIN, 500, 2400);\n  jawServo.attach(JAW_PIN, 500, 2400);\n  closeMouth();\n\n  Serial.println(\"Robot Dog Mouth & Bark System Ready!\");"
+          },
+          {
+            "id": "4.4",
+            "title": "Trigger sitAndBark() in Main Loop",
+            "explanation": "Sits the Robot Dog down and plays the two-bark mouth+audio sequence.",
+            "marker": "  // [STEP 4.4] Sit down and bark every 3 seconds",
+            "code": "  sitAndBark();\n  delay(3000);"
+          }
+        ]
+      }
+    },
+    {
+      "id": "step5",
+      "number": 5,
+      "title": "Wireless Robot Dog HTTP & WebSocket API",
+      "duration": "25 min",
+      "summary": "Combine standing, sitting, walking, and mouth barking behind a Wi-Fi HTTP + WebSocket API so FSPA Dev Studio can pilot your Robot Dog remotely.",
+      "concepts": [
+        "POST /api/dog/action (stand, sit, walk, bark, estop)",
+        "Non-blocking millis() Walk Scheduler",
+        "WiFiManager + mDNS (mysatellite.local)",
+        "WebSocket /ws Live Sync"
+      ],
+      "requiredLibraries": [
+        "esp32servo",
+        "adafruit_neopixel",
+        "wifimanager",
+        "asynctcp",
+        "esp_async_webserver",
+        "arduinojson"
+      ],
+      "templateFolder": "dog_cpp_step5_api",
+      "expectedSerialPattern": "Robot Dog API & WebSocket server online!",
+      "instructions": [
+        "Install all 6 required pre-vetted libraries.",
+        "Step through [STEP 5.1]\u2013[STEP 5.5] or load the complete API firmware, then Compile and Upload.",
+        "Connect to 'ESP32_RobotDog_Config' on first boot if Wi-Fi is not saved yet, then watch the IP address appear in Serial Monitor."
+      ],
+      "tasks": [
+        {
+          "id": "dog_s5_libs",
+          "label": "Install Servo, NeoPixel, WiFi, AsyncWebServer & ArduinoJson",
+          "autoCheck": "libs_installed"
+        },
+        {
+          "id": "dog_s5_compile",
+          "label": "Compile Step 5 Robot Dog API firmware",
+          "autoCheck": "compiled"
+        },
+        {
+          "id": "dog_s5_upload",
+          "label": "Upload API firmware to Maker-ESP32",
+          "autoCheck": "uploaded"
+        },
+        {
+          "id": "dog_s5_serial",
+          "label": "Observe 'Robot Dog API & WebSocket server online!' in Serial",
+          "autoCheck": "serial_match"
+        }
+      ],
+      "explainer": {
+        "scaffold": "// Robot Dog Lesson 5: Wireless Robot Dog API (Stand, Sit, Walk, Bark)\n// [STEP 5.1] Include Wi-Fi, AsyncWebServer, Servo, NeoPixel & ArduinoJson and declare pins/state\n\n// [STEP 5.2] Implement Stand, Sit, Bark, triggerAction() & JSON status serialization\n\nvoid setup() {\n  // [STEP 5.3] Initialize Servos, connect Wi-Fi via WiFiManager & start mDNS\n\n  // [STEP 5.4] Register CORS headers, WebSocket /ws, and POST /api/dog/action endpoints\n}\n\nvoid loop() {\n  // [STEP 5.5] Handle deferred barks & non-blocking diagonal trot timer\n}\n",
+        "sections": [
+          {
+            "id": "5.1",
+            "title": "Include Networking & Robotics Libraries",
+            "explanation": "Brings together WiFiManager, ESPAsyncWebServer, mDNS, 5 servos, NeoPixel eyes, and ArduinoJson state variables.",
+            "marker": "// [STEP 5.1] Include Wi-Fi, AsyncWebServer, Servo, NeoPixel & ArduinoJson and declare pins/state",
+            "code": "#include <WiFi.h>\n#include <WiFiManager.h>\n#include <ESPAsyncWebServer.h>\n#include <ESPmDNS.h>\n#include <ESP32Servo.h>\n#include <Adafruit_NeoPixel.h>\n#include <ArduinoJson.h>\n\nconst int LEG_FL_PIN = 26, LEG_FR_PIN = 33, LEG_BL_PIN = 25, LEG_BR_PIN = 32;\nconst int JAW_PIN = 27, BUZZER_PIN = 13, LED_PIN = 16;\n\nServo legFL, legFR, legBL, legBR, jawServo;\nAdafruit_NeoPixel eyes(4, LED_PIN, NEO_GRB + NEO_KHZ800);\nAsyncWebServer server(80);\nAsyncWebSocket ws(\"/ws\");\n\nString currentAction = \"stand\";\nvolatile bool walkActive = false;\nvolatile bool barkPending = false;\nunsigned long lastStepMs = 0;\nbool trotPhase = false;"
+          },
+          {
+            "id": "5.2",
+            "title": "Define Action Dispatcher & Status JSON",
+            "explanation": "Maps stand, sit, walk, bark, and estop actions cleanly and formats live JSON state.",
+            "marker": "// [STEP 5.2] Implement Stand, Sit, Bark, triggerAction() & JSON status serialization",
+            "code": "void setEyes(uint8_t r, uint8_t g, uint8_t b) {\n  for (int i = 0; i < 4; i++) eyes.setPixelColor(i, eyes.Color(r, g, b));\n  eyes.show();\n}\n\nvoid setLegs(int fl, int fr, int bl, int br) {\n  legFL.write(constrain(fl, 20, 160));\n  legFR.write(constrain(fr, 20, 160));\n  legBL.write(constrain(bl, 20, 160));\n  legBR.write(constrain(br, 20, 160));\n}\n\nvoid standPose() { walkActive = false; currentAction = \"stand\"; setLegs(90, 90, 90, 90); }\nvoid sitPose()   { walkActive = false; currentAction = \"sit\";   setLegs(65, 115, 145, 35); }\n\nvoid performBark() {\n  setEyes(0, 220, 255);\n  for (int i = 0; i < 2; i++) {\n    jawServo.write(130);\n    for (int f = 580; f >= 260; f -= 40) { tone(BUZZER_PIN, f, 20); delay(18); }\n    noTone(BUZZER_PIN);\n    jawServo.write(25);\n    delay(120);\n  }\n  setEyes(0, 173, 181);\n}\n\nvoid triggerAction(const String& act) {\n  if (act == \"stand\") standPose();\n  else if (act == \"sit\") sitPose();\n  else if (act == \"walk\") { walkActive = true; currentAction = \"walk\"; }\n  else if (act == \"bark\") { barkPending = true; }\n  else if (act == \"estop\") { walkActive = false; standPose(); noTone(BUZZER_PIN); }\n  ws.textAll(\"DOG:\" + currentAction);\n}\n\nString statusJson() {\n  JsonDocument doc;\n  doc[\"device\"] = \"ESP32 Robot Dog\";\n  doc[\"action\"] = currentAction;\n  doc[\"ip\"] = WiFi.localIP().toString();\n  String out;\n  serializeJson(doc, out);\n  return out;\n}"
+          },
+          {
+            "id": "5.3",
+            "title": "Attach Servos & Connect Wi-Fi",
+            "explanation": "Centers all 4 legs, closes the mouth, and launches WiFiManager ('ESP32_RobotDog_Config') + mDNS.",
+            "marker": "  // [STEP 5.3] Initialize Servos, connect Wi-Fi via WiFiManager & start mDNS",
+            "code": "  Serial.begin(115200);\n  eyes.begin(); setEyes(200, 150, 0);\n\n  ESP32PWM::allocateTimer(0); ESP32PWM::allocateTimer(1);\n  ESP32PWM::allocateTimer(2); ESP32PWM::allocateTimer(3);\n  legFL.setPeriodHertz(50); legFR.setPeriodHertz(50);\n  legBL.setPeriodHertz(50); legBR.setPeriodHertz(50);\n  jawServo.setPeriodHertz(50);\n  legFL.attach(LEG_FL_PIN, 500, 2400); legFR.attach(LEG_FR_PIN, 500, 2400);\n  legBL.attach(LEG_BL_PIN, 500, 2400); legBR.attach(LEG_BR_PIN, 500, 2400);\n  jawServo.attach(JAW_PIN, 500, 2400);\n  standPose();\n  jawServo.write(25);\n\n  WiFi.mode(WIFI_STA);\n  WiFiManager wm;\n  if (!wm.autoConnect(\"ESP32_RobotDog_Config\", \"password123\")) ESP.restart();\n  Serial.print(\"IP Address: \"); Serial.println(WiFi.localIP());\n  MDNS.begin(\"mysatellite\");"
+          },
+          {
+            "id": "5.4",
+            "title": "Expose CORS API & WebSocket Endpoints",
+            "explanation": "Registers POST /api/dog/action, POST /api/estop, GET /api/status, and /ws for the IDE Web Control Panel.",
+            "marker": "  // [STEP 5.4] Register CORS headers, WebSocket /ws, and POST /api/dog/action endpoints",
+            "code": "  DefaultHeaders::Instance().addHeader(\"Access-Control-Allow-Origin\", \"*\");\n  DefaultHeaders::Instance().addHeader(\"Access-Control-Allow-Methods\", \"GET, POST, OPTIONS\");\n  DefaultHeaders::Instance().addHeader(\"Access-Control-Allow-Headers\", \"Content-Type\");\n\n  ws.onEvent([](AsyncWebSocket*, AsyncWebSocketClient* c, AwsEventType t, void*, uint8_t* d, size_t len) {\n    if (t == WS_EVT_CONNECT) c->text(\"DOG:\" + currentAction);\n    else if (t == WS_EVT_DATA) {\n      String msg = String((char*)d).substring(0, len);\n      if (msg.startsWith(\"DOG:\")) triggerAction(msg.substring(4));\n      else if (msg == \"ESTOP:ALL\") triggerAction(\"estop\");\n    }\n  });\n  server.addHandler(&ws);\n\n  server.on(\"/api/status\", HTTP_GET, [](AsyncWebServerRequest* r) { r->send(200, \"application/json\", statusJson()); });\n  server.on(\"/api/estop\", HTTP_POST, [](AsyncWebServerRequest* r) { triggerAction(\"estop\"); r->send(200, \"application/json\", \"{\\\"estop\\\":true}\"); });\n  server.on(\"/api/dog/action\", HTTP_POST, [](AsyncWebServerRequest*) {}, nullptr,\n    [](AsyncWebServerRequest* r, uint8_t* data, size_t len, size_t, size_t) {\n      JsonDocument doc;\n      if (deserializeJson(doc, data, len) == DeserializationError::Ok) {\n        triggerAction(doc[\"action\"] | \"stand\");\n        r->send(200, \"application/json\", statusJson());\n      } else r->send(400, \"application/json\", \"{\\\"error\\\":\\\"Invalid JSON\\\"}\");\n    });\n  server.onNotFound([](AsyncWebServerRequest* r) {\n    if (r->method() == HTTP_OPTIONS) r->send(204); else r->send(404);\n  });\n  server.begin();\n  setEyes(0, 173, 181);\n  Serial.println(\"Robot Dog API & WebSocket server online!\");"
+          },
+          {
+            "id": "5.5",
+            "title": "Non-Blocking Walk Timer & Bark Flag",
+            "explanation": "Executes barks outside the async HTTP callback and steps the diagonal trot every 240 ms without blocking Wi-Fi.",
+            "marker": "  // [STEP 5.5] Handle deferred barks & non-blocking diagonal trot timer",
+            "code": "  ws.cleanupClients();\n  if (barkPending) {\n    barkPending = false;\n    performBark();\n  }\n  if (walkActive && millis() - lastStepMs >= 240) {\n    lastStepMs = millis();\n    trotPhase = !trotPhase;\n    if (trotPhase) setLegs(115, 70, 70, 115);\n    else setLegs(70, 115, 115, 70);\n  }"
+          }
+        ]
+      }
+    },
+    {
+      "id": "step6",
+      "number": 6,
+      "title": "Robot Dog Web Control Panel",
+      "duration": "15 min",
+      "summary": "Pilot your Robot Dog from the live FSPA Web Control Panel\u2014command Stand, Sit, Walk, Bark, and E-Stop wirelessly!",
+      "concepts": [
+        "Live Web Control Panel",
+        "POST /api/dog/action Commands",
+        "Emergency Stop Verification"
+      ],
+      "requiredLibraries": [],
+      "templateFolder": "web_panel",
+      "instructions": [
+        "Open the Web Control Panel pane on the right (or click 'Web Panel' in the top bar).",
+        "Enter 'mysatellite.local' or your Robot Dog's IP address and click Connect.",
+        "Test Stand Upright, Sit Down, Walk Forward, Mouth Open + Bark, and Emergency Stop!"
+      ],
+      "tasks": [
+        {
+          "id": "dog_s6_connect",
+          "label": "Connect Web Control Panel to Robot Dog IP",
+          "autoCheck": "panel_connected"
+        },
+        {
+          "id": "dog_s6_walk_sit",
+          "label": "Test Walk Forward & Sit Down controls",
+          "autoCheck": "manual"
+        },
+        {
+          "id": "dog_s6_bark",
+          "label": "Trigger Mouth Open + Bark! from the Web Panel",
+          "autoCheck": "manual"
+        }
+      ]
+    }
+  ]
+}

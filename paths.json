@@ -1,0 +1,39 @@
+{
+  "replacePaths": true,
+  "languages": [
+    {
+      "id": "cpp",
+      "name": "C++ (Arduino)",
+      "fileExtension": ".ino",
+      "description": "Compiled Arduino C++ firmware using ESP32Servo, NeoPixel, and AsyncWebServer."
+    },
+    {
+      "id": "python",
+      "name": "Python (MicroPython)",
+      "fileExtension": ".py",
+      "description": "Fast interactive MicroPython scripts controlling leg/mouth PWM servos, piezo bark, and HTTP API."
+    }
+  ],
+  "paths": [
+    {
+      "id": "robot_dog_esp32__cpp",
+      "boardId": "nulllab_maker_esp32",
+      "languageId": "cpp",
+      "title": "Robot Dog • Maker-ESP32 (C++)",
+      "runner": "arduino_cli",
+      "recommended": true,
+      "summary": "Program 4 leg servos to stand, sit, and trot, add a 5th jaw servo + piezo buzzer to bark, and drive your Robot Dog wirelessly from the IDE.",
+      "lessonsFile": "curriculum/lessons.json"
+    },
+    {
+      "id": "robot_dog_esp32__python",
+      "boardId": "nulllab_maker_esp32",
+      "languageId": "python",
+      "title": "Robot Dog • Maker-ESP32 (MicroPython)",
+      "runner": "micropython",
+      "recommended": false,
+      "summary": "Write MicroPython PWM kinematics for the 4 leg servos, jaw servo + bark audio, and an async Robot Dog web API.",
+      "lessonsFile": "curriculum/paths/robot_dog_python.json"
+    }
+  ]
+}

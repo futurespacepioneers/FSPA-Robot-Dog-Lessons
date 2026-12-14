@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>FSPA Robot Dog Control Panel</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="dog-dash">
+    <header class="dog-head">
+      <div>
+        <h1>Robot Dog Wireless Controller</h1>
+        <p>Controls your ESP32 Robot Dog legs, mouth servo, and barking buzzer over Wi-Fi.</p>
+      </div>
+      <div id="dogConn" class="pill">Disconnected</div>
+    </header>
+
+    <button id="btnEstop" class="btn-stop">STOP ALL &amp; STAND</button>
+
+    <div class="action-grid">
+      <button class="action-btn" data-act="stand">Stand</button>
+      <button class="action-btn" data-act="sit">Sit</button>
+      <button class="action-btn" data-act="walk">Walk Forward</button>
+      <button class="action-btn bark" data-act="bark">Bark! (Mouth + Sound)</button>
+    </div>
+
+    <div class="status-box">
+      <span>Current Action:</span>
+      <strong id="dogActionLabel">stand</strong>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
